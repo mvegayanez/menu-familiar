@@ -71,7 +71,7 @@
     const r=await wrap(sb.rpc('my_household'));
     SB.hh=r.data&&r.data[0]||null;
     if(!SB.hh)return'hogar';
-    SB.start();return'ok';
+    await SB.start();return'ok';
   };
   SB.start=async()=>{SB.db=mkdb();listen();await load()};
   sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'&&!SB.user&&SB.onAuth)SB.onAuth();if(ev==='SIGNED_OUT')location.reload()});

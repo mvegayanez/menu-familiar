@@ -765,7 +765,7 @@ async function bootAuth(){
   if(!SB.configured||!window.supabase){
     authUI('<h1>Falta configurar</h1><p>Abre <b>config.js</b> y pon la URL y la anon key de tu proyecto Supabase (guía en el README).</p>');return'cfg'}
   let st;
-  try{st=await SB.init()}catch(e){authUI('<h1>No hay conexión</h1><p>No pude contactar con el servidor. Revisa tu internet y vuelve a abrir la app.</p>');return'err'}
+  try{st=await SB.init()}catch(e){authUI('<h1>No se pudieron cargar los datos</h1><p>Revisa tu internet. Si persiste, copia este mensaje: <b>'+esc(e.message||String(e))+'</b></p>');return'err'}
   SB.onAuth=()=>location.reload();
   if(st==='login')return new Promise(()=>loginUI());
   if(st==='hogar')return new Promise(()=>hogarUI());
@@ -826,7 +826,10 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{
   const el=e.target.closest('input[data-s="import"]');if(!el||!el.files[0])return;
-  try{const o=JSON.parse(await el.files[0].text());const n=await SB.importAll(o);closeSheet();toast('Importados '+n+' elementos.')}catch(err){toast('Archivo no válido.')}
+  let o;try{o=JSON.parse(await el.files[0].text())}catch(err){toast('El archivo no es un JSON válido.');return}
+  const ks=['recetas','costco','semanas'];
+  if(!o||typeof o!=='object'||!ks.some(k=>o[k]&&typeof o[k]==='object')){toast('Formato no válido: usa datos-iniciales.json o una copia descargada desde la app.');return}
+  try{const n=await SB.importAll(o);closeSheet();toast('Importados '+n+' elementos.')}catch(err){toast('El servidor rechazó la importación: '+(err.message||err.code||'error'))}
 });
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 async function start(){
