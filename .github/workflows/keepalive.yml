@@ -1,0 +1,14 @@
+# Evita que Supabase Free pause el proyecto por inactividad: una consulta ligera cada 3 días.
+# Configura en GitHub > Settings > Secrets and variables > Actions: SUPABASE_URL y SUPABASE_ANON_KEY
+name: keepalive
+on:
+  schedule: [{cron: "17 6 */3 * *"}]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/ping" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" -H "Content-Type: application/json" \
+            -d '{}'
